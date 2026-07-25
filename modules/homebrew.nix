@@ -1,0 +1,90 @@
+{ username, ... }:
+{
+  # ── Third-party tap trust (Homebrew 6+) ────────────────────────────
+  # Homebrew 6 refuses to load formulae from non-official taps unless the
+  # tap is trusted. Trust lives in ~/.homebrew/trust.json, which brew
+  # insists is a REAL, user-owned, writable file — so it can't be a nix
+  # store symlink (home-manager's home.file makes brew reject it as an
+  # "insecure trust store"). And `brew bundle` runs BEFORE home-manager
+  # during activation, so it must be asserted earlier still.
+  #
+  # preActivation runs first, as root; drop to ${username} (who owns the
+  # brew prefix) to write the trust file. Idempotent, so it's cheap to
+  # re-run every switch. Keep the tap list in sync with `taps` below.
+  system.activationScripts.preActivation.text = ''
+    if [ -x /opt/homebrew/bin/brew ]; then
+      echo "Trusting third-party Homebrew taps..." >&2
+      sudo --user=${username} --set-home /opt/homebrew/bin/brew trust \
+        gammons/tap oven-sh/bun || true
+    fi
+  '';
+
+  # GUI apps (Flatpak + rpm LocalPackages on the source) → Homebrew casks.
+  # Plus the two CLI tools that have no nixpkgs equivalent.
+  #
+  # Assumes Homebrew is already installed (see README). To bootstrap brew
+  # itself declaratively, add the `nix-homebrew` flake input instead.
+  homebrew = {
+    enable = true;
+
+    onActivation = {
+      autoUpdate = true;
+      upgrade = true;
+      # "zap" makes this list fully authoritative: uninstalls (and zaps
+      # leftover files for) any brew/cask/tap not declared here.
+      cleanup = "zap";
+    };
+
+    taps = [
+      "gammons/tap" # provides `slk`
+      "oven-sh/bun" # provides `bun`
+    ];
+
+    brews = [
+      "mas"   # Mac App Store CLI (no MAS apps inventoried, but handy)
+      "herdr" # terminal agent multiplexer — not in nixpkgs
+      "slk"   # Slack TUI (gammons/tap) — not in nixpkgs
+      "oven-sh/bun/bun" # Bun JS runtime — upstream tap tracks releases faster than nixpkgs
+      "apfel" #local ai
+      "jq"
+    ];
+
+    casks = [
+      # Security / password
+      "1password"
+      "1password-cli"
+
+      # Browsers
+      "firefox"
+
+      # Editors / dev
+      "zed"
+      "wezterm"
+      "podman-desktop"
+      "pgadmin4"
+      "db-browser-for-sqlite"
+
+      # Notes / docs / office
+      "logseq"
+
+      # Media / graphics
+      "vlc"
+      "gimp"
+      "inkscape"
+
+      # Utilities
+      "maccy" # clipboard manager
+      "mos" # smooth mouse-wheel scrolling (host-side, latency-immune for remote use)
+
+      # Remote access
+      "rustdesk" # open-source self-hosted remote desktop (host side)
+
+      # Fonts (formerly homebrew/cask-fonts, now in homebrew/cask)
+      "font-hack-nerd-font"
+    ];
+
+    masApps = {
+      # none inventoried — add as:  "App Name" = 1234567890;
+    };
+  };
+}

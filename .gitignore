@@ -1,0 +1,9 @@
+# Claude Code local settings (per-machine paths + permissions)
+.claude/settings.local.json
+
+# Nix build outputs
+result
+result-*
+
+# macOS
+.DS_Store
