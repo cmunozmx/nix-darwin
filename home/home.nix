@@ -128,11 +128,12 @@
   # ── Core tools (installed + configured by home-manager) ────────────
   programs.git = {
     enable = true;
-    userName  = "Carlos Munoz";
-    userEmail = "carlos@raredays.com";
 
-    # Ported from the old machine's ~/.gitconfig.
-    extraConfig = {
+    settings = {
+    	user = {
+		name  = "Carlos Munoz";
+    		email = "carlos@raredays.com";
+	};
       core.editor = "vim";          # resolves to nvim via the vimAlias above
       help.autocorrect = 20;
       init.defaultBranch = "main";
@@ -141,7 +142,11 @@
       # Empty first entry clears any inherited helper (e.g. osxkeychain).
       credential."https://github.com".helper = [ "" "!gh auth git-credential" ];
       credential."https://gist.github.com".helper = [ "" "!gh auth git-credential" ];
-    };
+	};
+
+    # DEPRECATED Ported from the old machine's ~/.gitconfig.
+    #extraConfig = {
+    #};
 
     # Alias block kept verbatim (byte-for-byte) so the log pretty-format
     # strings aren't mangled by Nix/INI re-escaping.
@@ -199,6 +204,16 @@
     defaultEditor = true;
     viAlias = true;
     vimAlias = true;
+
+    # Nix formatting via conform.nvim (uses nixpkgs-fmt, matching `nix fmt`).
+    extraPackages = [ pkgs.nixpkgs-fmt ];
+    plugins = [ pkgs.vimPlugins.conform-nvim ];
+    extraLuaConfig = ''
+      require("conform").setup({
+        formatters_by_ft = { nix = { "nixpkgs_fmt" } },
+        format_on_save = { timeout_ms = 2000, lsp_fallback = true },
+      })
+    '';
   };
 
   # ── Version manager — matches source: node 22.11.0 ─────────────────
