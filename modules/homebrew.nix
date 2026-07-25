@@ -15,7 +15,7 @@
     if [ -x /opt/homebrew/bin/brew ]; then
       echo "Trusting third-party Homebrew taps..." >&2
       sudo --user=${username} --set-home /opt/homebrew/bin/brew trust \
-        gammons/tap oven-sh/bun || true
+        gammons/tap oven-sh/bun felixkratz/formulae || true
     fi
   '';
 
@@ -38,15 +38,17 @@
     taps = [
       "gammons/tap" # provides `slk`
       "oven-sh/bun" # provides `bun`
+      "felixkratz/formulae" # provides `sketchybar`
     ];
 
     brews = [
-      "mas"   # Mac App Store CLI (no MAS apps inventoried, but handy)
+      "mas" # Mac App Store CLI (no MAS apps inventoried, but handy)
       "herdr" # terminal agent multiplexer — not in nixpkgs
-      "slk"   # Slack TUI (gammons/tap) — not in nixpkgs
+      "slk" # Slack TUI (gammons/tap) — not in nixpkgs
       "oven-sh/bun/bun" # Bun JS runtime — upstream tap tracks releases faster than nixpkgs
       "apfel" #local ai
       "jq"
+      "sketchybar" # macOS status bar (felixkratz/formulae) — not in nixpkgs
     ];
 
     casks = [

@@ -225,7 +225,17 @@
       lua-language-server          # lua
     ];
 
-    plugins = with pkgs.vimPlugins; [ conform-nvim nvim-lspconfig ];
+    plugins = with pkgs.vimPlugins; [
+      conform-nvim
+      nvim-lspconfig
+      # Completion
+      nvim-cmp
+      cmp-nvim-lsp
+      cmp-buffer
+      cmp-path
+      # Syntax (grammars precompiled into the store; built-in runtime handles them)
+      nvim-treesitter.withAllGrammars
+    ];
 
     extraLuaConfig = ''
       -- ── Formatters (conform.nvim) ──────────────────────────────────
@@ -254,6 +264,11 @@
       })
 
       -- ── LSP (Neovim 0.11+ native API; configs from nvim-lspconfig) ──
+      -- Advertise nvim-cmp's completion capabilities to every server.
+      vim.lsp.config("*", {
+        capabilities = require("cmp_nvim_lsp").default_capabilities(),
+      })
+
       vim.lsp.enable({
         "pyright",
         "ts_ls",
@@ -274,6 +289,34 @@
           vim.keymap.set("n", "<leader>ca", vim.lsp.buf.code_action, opts)
           vim.keymap.set("n", "[d", function() vim.diagnostic.jump({ count = -1 }) end, opts)
           vim.keymap.set("n", "]d", function() vim.diagnostic.jump({ count = 1 }) end, opts)
+        end,
+      })
+
+      -- ── Completion (nvim-cmp) ──────────────────────────────────────
+      local cmp = require("cmp")
+      cmp.setup({
+        snippet = {
+          expand = function(args) vim.snippet.expand(args.body) end,
+        },
+        mapping = cmp.mapping.preset.insert({
+          ["<C-Space>"] = cmp.mapping.complete(),
+          ["<CR>"]      = cmp.mapping.confirm({ select = false }),
+          ["<C-e>"]     = cmp.mapping.abort(),
+          ["<Tab>"]     = cmp.mapping.select_next_item(),
+          ["<S-Tab>"]   = cmp.mapping.select_prev_item(),
+          ["<C-b>"]     = cmp.mapping.scroll_docs(-4),
+          ["<C-f>"]     = cmp.mapping.scroll_docs(4),
+        }),
+        sources = cmp.config.sources(
+          { { name = "nvim_lsp" }, { name = "path" } },
+          { { name = "buffer" } }
+        ),
+      })
+
+      -- ── Syntax highlighting (built-in treesitter runtime) ──────────
+      vim.api.nvim_create_autocmd("FileType", {
+        callback = function(args)
+          pcall(vim.treesitter.start, args.buf)
         end,
       })
     '';
