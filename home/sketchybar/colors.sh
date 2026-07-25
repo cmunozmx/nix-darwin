@@ -2,6 +2,8 @@
 
 export WHITE=0xffffffff
 export RED=0xffff5c5c
+export YELLOW=0xffffcc44
+export GREEN=0xff3cd070
 
 # -- Teal Scheme --
 export BAR_COLOR=0xff001f30

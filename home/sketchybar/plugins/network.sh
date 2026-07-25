@@ -10,9 +10,9 @@
 IFACE=$(route -n get default 2>/dev/null | awk '/interface:/{print $2}')
 
 if [ -z "$IFACE" ]; then
-  sketchybar --set "$NAME" icon="􀙈" label="Offline" \
-    icon.color="${RED:-$WHITE}" label.color="${RED:-$WHITE}"
-  exit 0
+	sketchybar --set "$NAME" icon="􀙈" label="Offline" \
+		icon.color="${RED:-$WHITE}" label.color="${RED:-$WHITE}"
+	exit 0
 fi
 
 # Map the interface (e.g. en0) to its hardware port (e.g. Wi-Fi).
@@ -21,17 +21,29 @@ PORT=$(networksetup -listallhardwareports 2>/dev/null | awk -v dev="$IFACE" '
   $0 == "Device: " dev { print port; exit }')
 
 case "$PORT" in
-  *Wi-Fi*|*AirPort*)
-    # ipconfig replaces the removed airport SSID lookup; may be blank if the
-    # SSID is withheld (Location Services), so fall back to a generic label.
-    SSID=$(ipconfig getsummary "$IFACE" 2>/dev/null | awk -F ' SSID : ' '/ SSID : / {print $2; exit}')
-    [ -z "$SSID" ] && SSID="Wi-Fi"
-    sketchybar --set "$NAME" icon="􀙇" label="$SSID" \
-      icon.color="${ACCENT_COLOR:-$WHITE}" label.color="$WHITE"
-    ;;
-  *)
-    # Ethernet / Thunderbolt bridge / USB LAN / VPN, etc.
-    sketchybar --set "$NAME" icon="􀤆" label="${PORT:-Ethernet}" \
-      icon.color="${ACCENT_COLOR:-$WHITE}" label.color="$WHITE"
-    ;;
+*Wi-Fi* | *AirPort*)
+	# Signal strength → icon color tier. RSSI is only exposed by
+	# system_profiler on modern macOS (slow ~6s, but sketchybar runs scripts
+	# asynchronously so it never blocks the bar).
+	RSSI=$(system_profiler SPAirPortDataType 2>/dev/null | awk -F': ' '/Signal \/ Noise/ {split($2, a, " "); print a[1]; exit}')
+	case "$RSSI" in
+	-[0-9]* | [0-9]*) ;;      # numeric dBm, keep it
+	*) RSSI="" ;;             # missing / garbage
+	esac
+	if [ -z "$RSSI" ]; then
+		COLOR="${ACCENT_COLOR:-$WHITE}"   # unknown strength
+	elif [ "$RSSI" -ge -60 ]; then
+		COLOR="${GREEN:-$WHITE}"          # strong
+	elif [ "$RSSI" -ge -75 ]; then
+		COLOR="${YELLOW:-$WHITE}"         # medium
+	else
+		COLOR="${RED:-$WHITE}"            # weak
+	fi
+	sketchybar --set "$NAME" icon="􀙇" icon.color="$COLOR" label.color="$WHITE"
+	;;
+*)
+	# Ethernet / Thunderbolt bridge / USB LAN / VPN, etc.
+	sketchybar --set "$NAME" icon="􀤆" label="${PORT:-Ethernet}" \
+		icon.color="${ACCENT_COLOR:-$WHITE}" label.color="$WHITE"
+	;;
 esac
