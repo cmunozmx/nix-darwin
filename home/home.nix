@@ -153,6 +153,13 @@
     includes = [ { path = "${config.home.homeDirectory}/.config/git/aliases.inc"; } ];
   };
 
+  # sketchybar config — live-editable symlink to the repo working copy
+  # (edits + `sketchybar --reload` take effect with no rebuild). The bar
+  # itself is started as a brew service; see modules/homebrew.nix.
+  xdg.configFile."sketchybar".source =
+    config.lib.file.mkOutOfStoreSymlink
+      "${config.home.homeDirectory}/dev/nix-darwin/home/sketchybar";
+
   xdg.configFile."git/aliases.inc".text = ''
     [alias]
     	st = status -s

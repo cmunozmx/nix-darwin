@@ -48,7 +48,15 @@
       "oven-sh/bun/bun" # Bun JS runtime — upstream tap tracks releases faster than nixpkgs
       "apfel" #local ai
       "jq"
-      "sketchybar" # macOS status bar (felixkratz/formulae) — not in nixpkgs
+      {
+        # macOS status bar (felixkratz/formulae) — not in nixpkgs.
+        # Run as a brew service so it starts on login and restarts when the
+        # formula changes. Config lives at ~/.config/sketchybar (symlinked
+        # from home/sketchybar via home-manager).
+        name = "sketchybar";
+        start_service = true;
+        restart_service = "changed";
+      }
     ];
 
     casks = [

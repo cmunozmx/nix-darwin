@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# Minimal sketchybar starter config — managed by nix-darwin (home-manager),
+# symlinked live from the repo via mkOutOfStoreSymlink, so edits + `sketchybar
+# --reload` take effect immediately without a rebuild.
+
+CONFIG_DIR="$HOME/.config/sketchybar"
+PLUGIN_DIR="$CONFIG_DIR/plugins"
+
+# ── Bar ──────────────────────────────────────────────────────────────
+sketchybar --bar \
+  height=32 \
+  position=top \
+  padding_left=10 \
+  padding_right=10 \
+  color=0xff1e1e2e
+
+# ── Item defaults ────────────────────────────────────────────────────
+default=(
+  padding_left=5
+  padding_right=5
+  icon.font="Hack Nerd Font:Bold:16.0"
+  label.font="Hack Nerd Font:Bold:14.0"
+  icon.color=0xffffffff
+  label.color=0xffffffff
+  background.color=0x44ffffff
+  background.corner_radius=5
+  background.height=24
+)
+sketchybar --default "${default[@]}"
+
+# ── Left: front application ──────────────────────────────────────────
+sketchybar --add item front_app left \
+           --set front_app script="$PLUGIN_DIR/front_app.sh" icon= \
+           --subscribe front_app front_app_switched
+
+# ── Right: clock ─────────────────────────────────────────────────────
+sketchybar --add item clock right \
+           --set clock update_freq=10 icon= script="$PLUGIN_DIR/clock.sh"
+
+# ── Go ───────────────────────────────────────────────────────────────
+sketchybar --update
