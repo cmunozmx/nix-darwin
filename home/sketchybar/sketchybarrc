@@ -3,8 +3,11 @@
 # symlinked live from the repo via mkOutOfStoreSymlink, so edits + `sketchybar
 # --reload` take effect immediately without a rebuild.
 
+source "$CONFIG_DIR/colors.sh"
+
 CONFIG_DIR="$HOME/.config/sketchybar"
 PLUGIN_DIR="$CONFIG_DIR/plugins"
+ITEM_DIR="$CONFIG_DIR/items"
 
 # ── Bar ──────────────────────────────────────────────────────────────
 sketchybar --bar \
@@ -13,17 +16,17 @@ sketchybar --bar \
 	position=top \
 	padding_left=10 \
 	padding_right=10 \
-	color=0x15ffffff
+	color=$fffffff3
 
 # ── Item defaults ────────────────────────────────────────────────────
 default=(
 	padding_left=5
 	padding_right=5
-	icon.font="Hack Nerd Font:Bold:16.0"
-	label.font="Hack Nerd Font:Bold:14.0"
-	icon.color=0xffffffff
-	label.color=0xffffffff
-	background.color=0x44ffffff
+	icon.font="SF Pro:Semibold:13.0"
+	label.font="SF Pro:Semibold:13.0"
+	icon.color=$WHITE
+	label.color=$WHITE
+	background.color=$ITEM_BG_COLOR
 	background.corner_radius=5
 	background.height=24
 	label.padding_left=4
@@ -42,14 +45,14 @@ for sid in 1 2 3 4 5 6 7 8 9; do
 	sketchybar --add item space.$sid left \
 		--subscribe space.$sid aerospace_workspace_change \
 		--set space.$sid \
-			icon="$sid" \
-			icon.padding_left=8 \
-			icon.padding_right=8 \
-			label.drawing=off \
-			background.color=0xffffffff \
-			background.drawing=off \
-			click_script="/run/current-system/sw/bin/aerospace workspace $sid" \
-			script="$PLUGIN_DIR/aerospace.sh $sid"
+		icon="$sid" \
+		icon.padding_left=8 \
+		icon.padding_right=8 \
+		label.drawing=off \
+		background.color=0xffffffff \
+		background.drawing=off \
+		click_script="/run/current-system/sw/bin/aerospace workspace $sid" \
+		script="$PLUGIN_DIR/aerospace.sh $sid"
 done
 
 # ── Left: front application ──────────────────────────────────────────
@@ -60,6 +63,11 @@ sketchybar --add item front_app left \
 # ── Right: clock ─────────────────────────────────────────────────────
 sketchybar --add item clock right \
 	--set clock update_freq=10 icon= script="$PLUGIN_DIR/clock.sh"
+
+# -- Right Side Items --
+source $ITEM_DIR/network.sh
+source $ITEM_DIR/volume.sh
+source $ITEM_DIR/battery.sh
 
 # ── Go ───────────────────────────────────────────────────────────────
 sketchybar --update
