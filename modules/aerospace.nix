@@ -14,6 +14,15 @@
       # launchd already starts it; keep AeroSpace's own autostart off.
       start-at-login = false;
 
+      # Notify sketchybar whenever the focused workspace changes, so the
+      # workspaces indicator can re-highlight. Full paths because this runs
+      # under launchd with a minimal PATH.
+      exec-on-workspace-change = [
+        "/bin/bash"
+        "-c"
+        "/opt/homebrew/bin/sketchybar --trigger aerospace_workspace_change FOCUSED_WORKSPACE=$AEROSPACE_FOCUSED_WORKSPACE"
+      ];
+
       default-root-container-layout = "tiles";
       # Force a single left-to-right strip: every window becomes a column
       # in one horizontal row (use alt-shift-f to flatten any nesting).

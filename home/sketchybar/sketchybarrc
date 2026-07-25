@@ -8,34 +8,58 @@ PLUGIN_DIR="$CONFIG_DIR/plugins"
 
 # ── Bar ──────────────────────────────────────────────────────────────
 sketchybar --bar \
-  height=32 \
-  position=top \
-  padding_left=10 \
-  padding_right=10 \
-  color=0xff1e1e2e
+	height=32 \
+	blur_radius=30 \
+	position=top \
+	padding_left=10 \
+	padding_right=10 \
+	color=0x15ffffff
 
 # ── Item defaults ────────────────────────────────────────────────────
 default=(
-  padding_left=5
-  padding_right=5
-  icon.font="Hack Nerd Font:Bold:16.0"
-  label.font="Hack Nerd Font:Bold:14.0"
-  icon.color=0xffffffff
-  label.color=0xffffffff
-  background.color=0x44ffffff
-  background.corner_radius=5
-  background.height=24
+	padding_left=5
+	padding_right=5
+	icon.font="Hack Nerd Font:Bold:16.0"
+	label.font="Hack Nerd Font:Bold:14.0"
+	icon.color=0xffffffff
+	label.color=0xffffffff
+	background.color=0x44ffffff
+	background.corner_radius=5
+	background.height=24
+	label.padding_left=4
+	label.padding_right=4
+	icon.padding_right=4
+	icon.padding_left=4
+
 )
 sketchybar --default "${default[@]}"
 
+# ── Left: AeroSpace workspaces ───────────────────────────────────────
+# AeroSpace fires this custom event on workspace change (see aerospace.nix).
+sketchybar --add event aerospace_workspace_change
+
+for sid in 1 2 3 4 5 6 7 8 9; do
+	sketchybar --add item space.$sid left \
+		--subscribe space.$sid aerospace_workspace_change \
+		--set space.$sid \
+			icon="$sid" \
+			icon.padding_left=8 \
+			icon.padding_right=8 \
+			label.drawing=off \
+			background.color=0xffffffff \
+			background.drawing=off \
+			click_script="/run/current-system/sw/bin/aerospace workspace $sid" \
+			script="$PLUGIN_DIR/aerospace.sh $sid"
+done
+
 # ── Left: front application ──────────────────────────────────────────
 sketchybar --add item front_app left \
-           --set front_app script="$PLUGIN_DIR/front_app.sh" icon= \
-           --subscribe front_app front_app_switched
+	--set front_app script="$PLUGIN_DIR/front_app.sh" icon= \
+	--subscribe front_app front_app_switched
 
 # ── Right: clock ─────────────────────────────────────────────────────
 sketchybar --add item clock right \
-           --set clock update_freq=10 icon= script="$PLUGIN_DIR/clock.sh"
+	--set clock update_freq=10 icon= script="$PLUGIN_DIR/clock.sh"
 
 # ── Go ───────────────────────────────────────────────────────────────
 sketchybar --update
