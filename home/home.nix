@@ -205,13 +205,76 @@
     viAlias = true;
     vimAlias = true;
 
-    # Nix formatting via conform.nvim (uses nixpkgs-fmt, matching `nix fmt`).
-    extraPackages = [ pkgs.nixpkgs-fmt ];
-    plugins = [ pkgs.vimPlugins.conform-nvim ];
+    # LSP servers + formatters, wired via nvim-lspconfig and conform.nvim.
+    extraPackages = with pkgs; [
+      # Formatters
+      nixpkgs-fmt                  # nix   (matches `nix fmt`)
+      ruff                         # python (format + import sort)
+      prettier                     # js/ts/json/css/yaml/markdown
+      rustfmt                      # rust
+      gofumpt gotools              # go     (gotools provides goimports)
+      shfmt                        # bash/sh/zsh
+      stylua                       # lua
+
+      # LSP servers
+      pyright                      # python
+      typescript-language-server   # js/ts  (ts_ls)
+      rust-analyzer                # rust
+      gopls                        # go
+      bash-language-server         # bash/sh/zsh
+      lua-language-server          # lua
+    ];
+
+    plugins = with pkgs.vimPlugins; [ conform-nvim nvim-lspconfig ];
+
     extraLuaConfig = ''
+      -- ── Formatters (conform.nvim) ──────────────────────────────────
       require("conform").setup({
-        formatters_by_ft = { nix = { "nixpkgs_fmt" } },
+        formatters_by_ft = {
+          nix            = { "nixpkgs_fmt" },
+          python         = { "ruff_organize_imports", "ruff_format" },
+          javascript     = { "prettier" },
+          javascriptreact = { "prettier" },
+          typescript     = { "prettier" },
+          typescriptreact = { "prettier" },
+          json           = { "prettier" },
+          jsonc          = { "prettier" },
+          css            = { "prettier" },
+          html           = { "prettier" },
+          yaml           = { "prettier" },
+          markdown       = { "prettier" },
+          rust           = { "rustfmt" },
+          go             = { "goimports", "gofumpt" },
+          sh             = { "shfmt" },
+          bash           = { "shfmt" },
+          zsh            = { "shfmt" },
+          lua            = { "stylua" },
+        },
         format_on_save = { timeout_ms = 2000, lsp_fallback = true },
+      })
+
+      -- ── LSP (Neovim 0.11+ native API; configs from nvim-lspconfig) ──
+      vim.lsp.enable({
+        "pyright",
+        "ts_ls",
+        "rust_analyzer",
+        "gopls",
+        "bashls",
+        "lua_ls",
+      })
+
+      -- Buffer-local LSP keymaps once a server attaches.
+      vim.api.nvim_create_autocmd("LspAttach", {
+        callback = function(ev)
+          local opts = { buffer = ev.buf }
+          vim.keymap.set("n", "gd", vim.lsp.buf.definition, opts)
+          vim.keymap.set("n", "gr", vim.lsp.buf.references, opts)
+          vim.keymap.set("n", "K", vim.lsp.buf.hover, opts)
+          vim.keymap.set("n", "<leader>rn", vim.lsp.buf.rename, opts)
+          vim.keymap.set("n", "<leader>ca", vim.lsp.buf.code_action, opts)
+          vim.keymap.set("n", "[d", function() vim.diagnostic.jump({ count = -1 }) end, opts)
+          vim.keymap.set("n", "]d", function() vim.diagnostic.jump({ count = 1 }) end, opts)
+        end,
       })
     '';
   };
