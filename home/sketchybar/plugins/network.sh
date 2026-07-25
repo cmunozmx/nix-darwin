@@ -10,7 +10,8 @@
 IFACE=$(route -n get default 2>/dev/null | awk '/interface:/{print $2}')
 
 if [ -z "$IFACE" ]; then
-  sketchybar --set "$NAME" icon="􀙈" label="Offline" icon.color="$WHITE"
+  sketchybar --set "$NAME" icon="􀙈" label="Offline" \
+    icon.color="${RED:-$WHITE}" label.color="${RED:-$WHITE}"
   exit 0
 fi
 
@@ -25,10 +26,12 @@ case "$PORT" in
     # SSID is withheld (Location Services), so fall back to a generic label.
     SSID=$(ipconfig getsummary "$IFACE" 2>/dev/null | awk -F ' SSID : ' '/ SSID : / {print $2; exit}')
     [ -z "$SSID" ] && SSID="Wi-Fi"
-    sketchybar --set "$NAME" icon="􀙇" label="$SSID" icon.color="${ACCENT_COLOR:-$WHITE}"
+    sketchybar --set "$NAME" icon="􀙇" label="$SSID" \
+      icon.color="${ACCENT_COLOR:-$WHITE}" label.color="$WHITE"
     ;;
   *)
     # Ethernet / Thunderbolt bridge / USB LAN / VPN, etc.
-    sketchybar --set "$NAME" icon="􀤆" label="${PORT:-Ethernet}" icon.color="${ACCENT_COLOR:-$WHITE}"
+    sketchybar --set "$NAME" icon="􀤆" label="${PORT:-Ethernet}" \
+      icon.color="${ACCENT_COLOR:-$WHITE}" label.color="$WHITE"
     ;;
 esac

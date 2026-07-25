@@ -1,6 +1,7 @@
 #!/bin/bash
 
 export WHITE=0xffffffff
+export RED=0xffff5c5c
 
 # -- Teal Scheme --
 export BAR_COLOR=0xff001f30
