@@ -48,6 +48,7 @@
       AppleShowAllExtensions = true;
       ShowPathbar = true;
       FXPreferredViewStyle = "Nlsv"; # list view
+      QuitMenuItem = true;           # enable Quit Finder via opt+shift+q
     };
     screencapture.location = "~/Screenshots";
     trackpad.Clicking = true;        # tap to click

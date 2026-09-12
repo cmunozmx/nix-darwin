@@ -22,6 +22,12 @@ PORT=$(networksetup -listallhardwareports 2>/dev/null | awk -v dev="$IFACE" '
 
 case "$PORT" in
 *Wi-Fi* | *AirPort*)
+	SSID=$(networksetup -getairportnetwork "$IFACE" 2>/dev/null | sed 's/^Current Wi-Fi Network: //')
+	# If not associated, networksetup returns the full "You are not associated…" string
+	case "$SSID" in
+	You\ are\ not*) SSID="Wi-Fi" ;;
+	esac
+
 	# Signal strength → icon color tier. RSSI is only exposed by
 	# system_profiler on modern macOS (slow ~6s, but sketchybar runs scripts
 	# asynchronously so it never blocks the bar).
@@ -39,7 +45,7 @@ case "$PORT" in
 	else
 		COLOR="${RED:-$WHITE}"            # weak
 	fi
-	sketchybar --set "$NAME" icon="􀙇" icon.color="$COLOR" label.color="$WHITE"
+	sketchybar --set "$NAME" icon="􀙇" icon.color="$COLOR" label="$SSID" label.color="$WHITE"
 	;;
 *)
 	# Ethernet / Thunderbolt bridge / USB LAN / VPN, etc.

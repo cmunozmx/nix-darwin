@@ -91,6 +91,7 @@
 
       # Fonts (formerly homebrew/cask-fonts, now in homebrew/cask)
       "font-hack-nerd-font"
+      "font-sf-pro" # SF Symbols glyphs used by sketchybar icons
     ];
 
     masApps = {

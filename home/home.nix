@@ -197,7 +197,10 @@
     	sw = switch
   '';
 
-  programs.fzf.enable = true;
+  programs.fzf = {
+    enable = true;
+    historyWidget.command = ""; # atuin owns Ctrl-R
+  };
   programs.btop.enable = true;
 
   programs.bat.enable = true;
@@ -244,7 +247,7 @@
       nvim-treesitter.withAllGrammars
     ];
 
-    extraLuaConfig = ''
+    initLua = ''
       -- ── Formatters (conform.nvim) ──────────────────────────────────
       require("conform").setup({
         formatters_by_ft = {
@@ -335,10 +338,9 @@
     # Pinned to 22.11.0: ajenda-mosaic's pre-push hook rejects newer Node
     # (Vitest workers OOM on unsupported releases). Bump only if that lifts.
     globalConfig.tools.node = "22.11.0";
-    # nixpkgs-unstable hasn't cached mise yet, so it builds from source.
-    # One upstream test (preserve_metadata_dir_layer_keeps_special_permission_bits)
-    # fails because the macOS Nix sandbox strips setuid bits. Skip the check phase.
-    package = pkgs.mise.overrideAttrs (_: { doCheck = false; });
+    # Use the default pkgs.mise — it's now prebuilt in the binary cache.
+    # (Previously overrode doCheck to build from source; that override forced
+    # a cache miss and, on newer mise, a broken source build. No longer needed.)
   };
 
   # ── Not packaged in nix — run once after the first `switch` ────────

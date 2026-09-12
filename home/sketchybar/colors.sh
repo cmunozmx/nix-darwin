@@ -7,7 +7,7 @@ export GREEN=0xff3cd070
 
 # -- Teal Scheme --
 export BAR_COLOR=0xff001f30
-export ITEM_BG_COLOR=0xff003547
+export ITEM_BG_COLOR=0xff003511
 export ACCENT_COLOR=0xff2cf9ed
 
 # -- Gray Scheme --

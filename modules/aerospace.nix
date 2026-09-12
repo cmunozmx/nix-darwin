@@ -33,7 +33,7 @@
         inner.vertical = 8;
         outer.left = 8;
         outer.right = 8;
-        outer.top = 8;
+        outer.top = 38; # sketchybar height (30) + 8px padding
         outer.bottom = 8;
       };
 
@@ -78,6 +78,9 @@
         alt-shift-9 = "move-node-to-workspace 9";
 
         alt-tab = "workspace-back-and-forth";
+
+        # quit focused app — consistent with alt-shift-* action prefix
+        alt-shift-q = "exec-and-forget /usr/bin/osascript -e 'tell application (path to frontmost application as text) to quit'";
       };
     };
   };
