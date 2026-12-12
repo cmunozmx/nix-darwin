@@ -4,6 +4,11 @@
   home.homeDirectory = "/Users/${username}";
   home.stateVersion = "25.05";
 
+  # Per-user packages (not configured by a home-manager module).
+  home.packages = with pkgs; [
+    gettext
+  ];
+
   # Put ~/.local/bin on PATH (declaratively, via hm-session-vars).
   # This is where local shims live, e.g. the `docker` -> `podman` shim.
   home.sessionPath = [ "$HOME/.local/bin" ];

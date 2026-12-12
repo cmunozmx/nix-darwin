@@ -68,6 +68,12 @@
       echo "Selecting Xcode developer directory..." >&2
       /usr/bin/xcode-select -s "$xcode_dev"
     fi
+    if [ -d "$xcode_dev" ]; then
+      # Accept license + install extra components (idempotent, quiet).
+      /usr/bin/xcodebuild -license accept >/dev/null 2>&1 || true
+      /usr/bin/xcodebuild -checkFirstLaunchStatus >/dev/null 2>&1 \
+        || /usr/bin/xcodebuild -runFirstLaunch || true
+    fi
   '';
 
   # nix-darwin state version — bump only when release notes say so.

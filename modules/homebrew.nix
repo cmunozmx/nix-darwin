@@ -95,7 +95,8 @@
     ];
 
     masApps = {
-      # none inventoried — add as:  "App Name" = 1234567890;
+      # Installed via `mas` (requires being signed in to the App Store).
+      Xcode = 497799835;
     };
   };
 }

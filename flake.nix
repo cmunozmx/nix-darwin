@@ -31,16 +31,18 @@
           ./modules/packages.nix
           ./modules/homebrew.nix
           ./modules/aerospace.nix
-
-          home-manager.darwinModules.home-manager
-          {
-            home-manager.useGlobalPkgs = true;
-            home-manager.useUserPackages = true;
-            home-manager.backupFileExtension = "hm-bak";
-            home-manager.extraSpecialArgs = { inherit username; };
-            home-manager.users.${username} = import ./home/home.nix;
-          }
         ];
+      };
+
+      # Standalone home-manager: run as your user, no sudo needed:
+      #   home-manager switch --flake .#deanvlue
+      homeConfigurations.${username} = home-manager.lib.homeManagerConfiguration {
+        pkgs = import nixpkgs {
+          inherit system;
+          config.allowUnfree = true;
+        };
+        extraSpecialArgs = { inherit username; };
+        modules = [ ./home/home.nix ];
       };
 
       # `nix fmt`
