@@ -9,9 +9,26 @@ CONFIG_DIR="$HOME/.config/sketchybar"
 PLUGIN_DIR="$CONFIG_DIR/plugins"
 ITEM_DIR="$CONFIG_DIR/items"
 
+# ── Display-aware sizing ─────────────────────────────────────────────
+# Compact for the built-in display; larger for an external monitor.
+# Re-run `sketchybar --reload` after connecting or disconnecting a monitor.
+_DP=$(system_profiler SPDisplaysDataType 2>/dev/null)
+_DISP_COUNT=$(printf '%s\n' "$_DP" | grep -c "Resolution:")
+_BUILTIN=$(printf '%s\n' "$_DP" | grep -c "Built-In")
+# External display: more than one screen, OR no built-in (clamshell mode).
+if [ "${_DISP_COUNT:-1}" -gt 1 ] || [ "${_BUILTIN:-1}" -eq 0 ]; then
+  BAR_HEIGHT=36
+  FONT_SIZE=14.0
+  ITEM_HEIGHT=26
+else
+  BAR_HEIGHT=32
+  FONT_SIZE=13.0
+  ITEM_HEIGHT=24
+fi
+
 # ── Bar ──────────────────────────────────────────────────────────────
 sketchybar --bar \
-	height=32 \
+	height=$BAR_HEIGHT \
 	blur_radius=10 \
 	position=top \
 	padding_left=5 \
@@ -21,13 +38,13 @@ sketchybar --bar \
 default=(
 	padding_left=5
 	padding_right=5
-	icon.font="Hack Nerd Font:Regular:13.0"
-	label.font="SF Pro:Semibold:13.0"
+	icon.font="Hack Nerd Font:Regular:${FONT_SIZE}"
+	label.font="SF Pro:Semibold:${FONT_SIZE}"
 	icon.color=$WHITE
 	label.color=$WHITE
 	background.color=$ITEM_BG_COLOR
 	background.corner_radius=5
-	background.height=24
+	background.height=$ITEM_HEIGHT
 	label.padding_left=4
 	label.padding_right=4
 	icon.padding_right=4

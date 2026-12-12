@@ -25,11 +25,11 @@
 
   # ── Fonts — reproducible Nerd Fonts via nixpkgs ────────────────────
   # (replaces the source machine's Flatpak getnf/Embellish font installer)
-  fonts.packages = with pkgs.nerd-fonts; [
+  fonts.packages = (with pkgs.nerd-fonts; [
     fira-code
     jetbrains-mono
     symbols-only
-  ];
+  ]) ++ [ pkgs.vt323 ];
 
   # ── macOS defaults — light touch ───────────────────────────────────
   system.defaults = {
@@ -59,6 +59,16 @@
   security.pam.services.sudo_local.touchIdAuth = true;
   # Make Touch ID work for sudo *inside* tmux/screen sessions too.
   security.pam.services.sudo_local.reattach = true;
+
+  # ── Xcode: point developer tools at full Xcode (not CLT) ───────────
+  # Equivalent to `sudo xcode-select -s ...`. Activation runs as root.
+  system.activationScripts.postActivation.text = ''
+    xcode_dev=/Applications/Xcode.app/Contents/Developer
+    if [ -d "$xcode_dev" ] && [ "$(/usr/bin/xcode-select -p 2>/dev/null)" != "$xcode_dev" ]; then
+      echo "Selecting Xcode developer directory..." >&2
+      /usr/bin/xcode-select -s "$xcode_dev"
+    fi
+  '';
 
   # nix-darwin state version — bump only when release notes say so.
   system.stateVersion = 6;

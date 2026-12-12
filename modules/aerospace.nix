@@ -33,7 +33,7 @@
         inner.vertical = 8;
         outer.left = 8;
         outer.right = 8;
-        outer.top = 38; # sketchybar height (30) + 8px padding
+        outer.top = 8; # sketchybar floats above windows; no reserved space needed
         outer.bottom = 8;
       };
 
@@ -51,7 +51,7 @@
         alt-shift-l = "move right";
 
         # layout
-        alt-slash = "layout tiles horizontal vertical";
+        alt-minus = "layout tiles horizontal vertical";
         alt-comma = "layout accordion horizontal vertical";
         alt-f = "fullscreen";
         alt-shift-f = "flatten-workspace-tree"; # collapse nesting into one strip
@@ -78,6 +78,9 @@
         alt-shift-9 = "move-node-to-workspace 9";
 
         alt-tab = "workspace-back-and-forth";
+
+        alt-shift-right = "workspace --wrap-around next";
+        alt-shift-left = "workspace --wrap-around prev";
 
         # quit focused app — consistent with alt-shift-* action prefix
         alt-shift-q = "exec-and-forget /usr/bin/osascript -e 'tell application (path to frontmost application as text) to quit'";

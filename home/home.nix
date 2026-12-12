@@ -128,6 +128,13 @@
   # ── Core tools (installed + configured by home-manager) ────────────
   programs.git = {
     enable = true;
+    package = pkgs.git.overrideAttrs (_old: {
+      version = "2.56.1";
+      src = pkgs.fetchurl {
+        url = "https://www.kernel.org/pub/software/scm/git/git-2.56.1.tar.xz";
+        hash = "sha256-8LC/iSZLm9LhxkA2PnUpZDmJ2nYoFgBHPFB0XNNKYH8=";
+      };
+    });
 
     settings = {
     	user = {
