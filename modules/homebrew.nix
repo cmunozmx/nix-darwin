@@ -74,6 +74,9 @@
       "pgadmin4"
       "db-browser-for-sqlite"
 
+      # Communication
+      "slack"
+
       # Notes / docs / office
       "logseq"
 
