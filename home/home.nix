@@ -1,7 +1,10 @@
-{ config, pkgs, username, ... }:
+{ config, lib, pkgs, username, ... }:
+let
+  isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
+in
 {
   home.username = username;
-  home.homeDirectory = "/Users/${username}";
+  home.homeDirectory = if isDarwin then "/Users/${username}" else "/home/${username}";
   home.stateVersion = "25.05";
 
   # Per-user packages (not configured by a home-manager module).
@@ -21,7 +24,7 @@
   programs.zsh.initContent = ''
     export PATH="$HOME/.local/bin:$PATH"
     # Homebrew (Apple Silicon) — puts `brew` and its shims on PATH.
-    eval "$(/opt/homebrew/bin/brew shellenv)"
+    [ -x /opt/homebrew/bin/brew ] && eval "$(/opt/homebrew/bin/brew shellenv)"
 
     # API secrets — file lives outside the repo, never checked in.
     [ -f ~/.zsh_secrets ] && source ~/.zsh_secrets
@@ -168,9 +171,11 @@
   # sketchybar config — live-editable symlink to the repo working copy
   # (edits + `sketchybar --reload` take effect with no rebuild). The bar
   # itself is started as a brew service; see modules/homebrew.nix.
-  xdg.configFile."sketchybar".source =
-    config.lib.file.mkOutOfStoreSymlink
+  # macOS only — skipped on the NixOS dev VM.
+  xdg.configFile."sketchybar" = lib.mkIf isDarwin {
+    source = config.lib.file.mkOutOfStoreSymlink
       "${config.home.homeDirectory}/dev/nix-darwin/home/sketchybar";
+  };
 
   xdg.configFile."git/aliases.inc".text = ''
     [alias]

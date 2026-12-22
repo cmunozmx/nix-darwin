@@ -4,6 +4,9 @@
   # Tools that home-manager configures (git, neovim, bat, eza, zoxide,
   # starship, atuin, direnv) live in home/home.nix instead — not here.
   environment.systemPackages = with pkgs; [
+    # Virtualization (UTM bundles its own; this is for CLI qemu-img/qemu-system)
+    qemu
+
     # Search / nav / terminal
     ripgrep
     fd

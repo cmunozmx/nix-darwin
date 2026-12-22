@@ -45,6 +45,24 @@
         modules = [ ./home/home.nix ];
       };
 
+      # NixOS C/C++ dev VM (UTM, Apple Virtualization, aarch64). Inside the VM:
+      #   sudo nixos-rebuild switch --flake .#devvm
+      nixosConfigurations.devvm = nixpkgs.lib.nixosSystem {
+        system = "aarch64-linux";
+        specialArgs = { inherit inputs username; hostname = "devvm"; };
+        modules = [
+          ./hosts/devvm/configuration.nix
+          ./modules/nixos/cdev.nix
+          home-manager.nixosModules.home-manager
+          {
+            home-manager.useGlobalPkgs = true;
+            home-manager.useUserPackages = true;
+            home-manager.extraSpecialArgs = { inherit username; };
+            home-manager.users.${username} = import ./home/home.nix;
+          }
+        ];
+      };
+
       # `nix fmt`
       formatter.${system} = nixpkgs.legacyPackages.${system}.nixpkgs-fmt;
     };

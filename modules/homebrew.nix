@@ -71,6 +71,7 @@
       "zed"
       "wezterm"
       "podman-desktop"
+      "utm" # VMs (NixOS dev VM, see hosts/devvm)
       "pgadmin4"
       "db-browser-for-sqlite"
 
