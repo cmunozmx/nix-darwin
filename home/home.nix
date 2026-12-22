@@ -106,7 +106,7 @@
   # ── Shell (zsh, matching the source machine's plugins) ─────────────
   programs.zsh = {
     enable = true;
-    autosuggestion.enable = true;        # zsh-autosuggestions
+    autosuggestion.enable = true; # zsh-autosuggestions
     historySubstringSearch.enable = true; # zsh-history-substring-search
     history = {
       size = 100000;
@@ -142,11 +142,11 @@
     });
 
     settings = {
-    	user = {
-		name  = "Carlos Munoz";
-    		email = "carlos@raredays.com";
-	};
-      core.editor = "vim";          # resolves to nvim via the vimAlias above
+      user = {
+        name = "Carlos Munoz";
+        email = "carlos@raredays.com";
+      };
+      core.editor = "vim"; # resolves to nvim via the vimAlias above
       help.autocorrect = 20;
       init.defaultBranch = "main";
       push.autoSetupRemote = true;
@@ -154,7 +154,7 @@
       # Empty first entry clears any inherited helper (e.g. osxkeychain).
       credential."https://github.com".helper = [ "" "!gh auth git-credential" ];
       credential."https://gist.github.com".helper = [ "" "!gh auth git-credential" ];
-	};
+    };
 
     # DEPRECATED Ported from the old machine's ~/.gitconfig.
     #extraConfig = {
@@ -162,7 +162,7 @@
 
     # Alias block kept verbatim (byte-for-byte) so the log pretty-format
     # strings aren't mangled by Nix/INI re-escaping.
-    includes = [ { path = "${config.home.homeDirectory}/.config/git/aliases.inc"; } ];
+    includes = [{ path = "${config.home.homeDirectory}/.config/git/aliases.inc"; }];
   };
 
   # sketchybar config — live-editable symlink to the repo working copy
@@ -230,21 +230,22 @@
     # LSP servers + formatters, wired via nvim-lspconfig and conform.nvim.
     extraPackages = with pkgs; [
       # Formatters
-      nixpkgs-fmt                  # nix   (matches `nix fmt`)
-      ruff                         # python (format + import sort)
-      prettier                     # js/ts/json/css/yaml/markdown
-      rustfmt                      # rust
-      gofumpt gotools              # go     (gotools provides goimports)
-      shfmt                        # bash/sh/zsh
-      stylua                       # lua
+      nixpkgs-fmt # nix   (matches `nix fmt`)
+      ruff # python (format + import sort)
+      prettier # js/ts/json/css/yaml/markdown
+      rustfmt # rust
+      gofumpt
+      gotools # go     (gotools provides goimports)
+      shfmt # bash/sh/zsh
+      stylua # lua
 
       # LSP servers
-      pyright                      # python
-      typescript-language-server   # js/ts  (ts_ls)
-      rust-analyzer                # rust
-      gopls                        # go
-      bash-language-server         # bash/sh/zsh
-      lua-language-server          # lua
+      pyright # python
+      typescript-language-server # js/ts  (ts_ls)
+      rust-analyzer # rust
+      gopls # go
+      bash-language-server # bash/sh/zsh
+      lua-language-server # lua
     ];
 
     plugins = with pkgs.vimPlugins; [
@@ -354,6 +355,7 @@
     # (Previously overrode doCheck to build from source; that override forced
     # a cache miss and, on newer mise, a broken source build. No longer needed.)
   };
+
 
   # ── Not packaged in nix — run once after the first `switch` ────────
   # Node globals (the source had these via npm -g):
