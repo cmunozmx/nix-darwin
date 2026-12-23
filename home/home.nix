@@ -142,6 +142,11 @@ in
         url = "https://www.kernel.org/pub/software/scm/git/git-2.56.1.tar.xz";
         hash = "sha256-8LC/iSZLm9LhxkA2PnUpZDmJ2nYoFgBHPFB0XNNKYH8=";
       };
+      # Source build (no cache hit for a custom version): skip git's test
+      # suite, which has sandbox-hostile tests (e.g. t1017 remote-object-info
+      # fails on Linux).
+      doInstallCheck = false;
+      doCheck = false;
     });
 
     settings = {
