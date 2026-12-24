@@ -21,6 +21,7 @@
       system   = "aarch64-darwin"; # Intel Mac → "x86_64-darwin"
       username = "deanvlue";       # your macOS short user name (`whoami`)
       hostname = "work-mac";
+      vmUser   = "deploy";         # login user on the NixOS dev VM
       # ─────────────────────────────────────────────────────────────────
     in {
       darwinConfigurations.${hostname} = nix-darwin.lib.darwinSystem {
@@ -49,7 +50,7 @@
       #   sudo nixos-rebuild switch --flake .#devvm
       nixosConfigurations.devvm = nixpkgs.lib.nixosSystem {
         system = "aarch64-linux";
-        specialArgs = { inherit inputs username; hostname = "devvm"; };
+        specialArgs = { inherit inputs; username = vmUser; hostname = "devvm"; };
         modules = [
           ./hosts/devvm/configuration.nix
           ./modules/nixos/cdev.nix
@@ -57,8 +58,8 @@
           {
             home-manager.useGlobalPkgs = true;
             home-manager.useUserPackages = true;
-            home-manager.extraSpecialArgs = { inherit username; };
-            home-manager.users.${username} = import ./home/home.nix;
+            home-manager.extraSpecialArgs = { username = vmUser; };
+            home-manager.users.${vmUser} = import ./home/home.nix;
           }
         ];
       };
