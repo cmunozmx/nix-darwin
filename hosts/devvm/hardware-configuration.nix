@@ -10,7 +10,9 @@
   # virtio_gpu early so UTM (Apple Virtualization) gets a framebuffer;
   # without it UTM shows "Display output is not active".
   boot.initrd.kernelModules = [ "virtio_gpu" ];
-  boot.kernelParams = [ "console=tty0" ];
+  # hvc0 = UTM Apple-Virtualization serial (virtio console): add a Serial
+  # device in UTM to get a terminal window with a login prompt.
+  boot.kernelParams = [ "console=tty0" "console=hvc0" ];
   boot.kernelModules = [ ];
 
   fileSystems."/" = {
