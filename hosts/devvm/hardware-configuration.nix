@@ -7,7 +7,10 @@
   imports = [ (modulesPath + "/profiles/qemu-guest.nix") ];
 
   boot.initrd.availableKernelModules = [ "virtio_pci" "virtio_blk" "virtio_net" "xhci_pci" "usbhid" ];
-  boot.initrd.kernelModules = [ ];
+  # virtio_gpu early so UTM (Apple Virtualization) gets a framebuffer;
+  # without it UTM shows "Display output is not active".
+  boot.initrd.kernelModules = [ "virtio_gpu" ];
+  boot.kernelParams = [ "console=tty0" ];
   boot.kernelModules = [ ];
 
   fileSystems."/" = {
