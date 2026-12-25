@@ -30,14 +30,6 @@
     '';
   };
 
-  # Optional host folder share: UTM → Sharing → add a directory.
-  # (Apple Virtualization exposes it via virtiofs with tag "share".)
-  fileSystems."/mnt/share" = {
-    device = "share";
-    fsType = "virtiofs";
-    options = [ "nofail" ];
-  };
-
   # ── User ───────────────────────────────────────────────────────────
   programs.zsh.enable = true;
   users.users.${username} = {
