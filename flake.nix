@@ -67,7 +67,7 @@
           config.allowUnfree = true;
         };
         extraSpecialArgs = { username = vmUser; };
-        modules = [ ./home/home.nix ];
+        modules = [ ./hosts/devvm/home.nix ];
       };
 
       # `nix fmt`
