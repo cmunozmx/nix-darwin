@@ -54,14 +54,20 @@
         modules = [
           ./hosts/devvm/configuration.nix
           ./modules/nixos/cdev.nix
-          home-manager.nixosModules.home-manager
-          {
-            home-manager.useGlobalPkgs = true;
-            home-manager.useUserPackages = true;
-            home-manager.extraSpecialArgs = { username = vmUser; };
-            home-manager.users.${vmUser} = import ./home/home.nix;
-          }
+          # home-manager CLI on PATH; the user env itself is standalone below.
+          ({ pkgs, ... }: { environment.systemPackages = [ home-manager.packages.aarch64-linux.home-manager ]; })
         ];
+      };
+
+      # Standalone home-manager for the VM user, no sudo. Inside the VM:
+      #   home-manager switch --flake .#deploy@devvm
+      homeConfigurations."${vmUser}@devvm" = home-manager.lib.homeManagerConfiguration {
+        pkgs = import nixpkgs {
+          system = "aarch64-linux";
+          config.allowUnfree = true;
+        };
+        extraSpecialArgs = { username = vmUser; };
+        modules = [ ./home/home.nix ];
       };
 
       # `nix fmt`

@@ -10,7 +10,7 @@
 
   boot.initrd.availableKernelModules = [ "xhci_pci" "virtio_pci" "usbhid" "usb_storage" "sr_mod" ];
   boot.initrd.kernelModules = [ "virtio_gpu" ];
-  boot.kernelParams = [ "console=tty0" "console=hvc0" ]
+  boot.kernelParams = [ "console=tty0" "console=hvc0" ];
   boot.kernelModules = [ ];
   boot.extraModulePackages = [ ];
 

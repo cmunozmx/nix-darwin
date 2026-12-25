@@ -103,4 +103,6 @@ port 22 accepted only from the UTM shared-network subnet (192.168.64.0/24).
 4. In UTM, eject the ISO (CD/DVD → Clear) and start the VM.
 5. From the Mac: `ip` is shown in the VM console (`ip -4 a`), then
    `ssh deanvlue@192.168.64.X`. Add a `Host devvm` entry to `~/.ssh/config`.
-6. Updates, inside the VM: `sudo nixos-rebuild switch --flake ~/dev/nix-darwin#devvm`
+6. Updates, inside the VM:
+   - system (sudo): `sudo nixos-rebuild switch --flake ~/dev/nix-darwin#devvm`
+   - user env (no sudo): `home-manager switch --flake ~/dev/nix-darwin#deploy@devvm`
